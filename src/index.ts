@@ -5,11 +5,14 @@ import { PORT } from './config/env';
 import authRoutes from './routes/auth';
 import userRoutes from './routes/users';
 import subscriptionsRoutes from './routes/subscriptions';
-import { errorMiddleware } from './middlewares/error.middleware';
+import { errorHandler } from './middlewares/error.handler';
+import { logger } from './middlewares/logger.middleware';
 
 const app = new Hono();
 
 const apiV1 = `/api/v1`;
+
+app.use(logger);
 
 app.route(`${apiV1}/auth`, authRoutes); // /api/v1/auth
 
@@ -20,6 +23,8 @@ app.route(`${apiV1}/subscriptions`, subscriptionsRoutes); // /api/v1/subscriptio
 app.get('/', (c) => {
   return c.json({ message: 'Hello Hono!' });
 });
+
+app.onError(errorHandler);
 
 connectToDatabase()
   .then(() => {
