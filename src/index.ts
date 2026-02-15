@@ -1,16 +1,26 @@
 import { Hono } from 'hono';
+import { rateLimiter } from 'hono-rate-limiter';
 
 import { connectToDatabase } from './db/mongodb';
 import { PORT } from './config/env';
-import authRoutes from './routes/auth';
-import userRoutes from './routes/users';
-import subscriptionsRoutes from './routes/subscriptions';
+import authRoutes from './routes/auth.route';
+import userRoutes from './routes/users.route';
+import subscriptionsRoutes from './routes/subscriptions.route';
 import { errorHandler } from './middlewares/error.handler';
 import { logger } from './middlewares/logger.middleware';
 
 const app = new Hono();
 
 const apiV1 = `/api/v1`;
+
+// Todo: migrate to Arcjet rate limiter
+app.use(
+  rateLimiter({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    limit: 100, // Limit each client to 100 requests per window
+    keyGenerator: (c) => c.req.header('x-forwarded-for') ?? '', // Use IP address as key
+  }),
+);
 
 app.use(logger);
 

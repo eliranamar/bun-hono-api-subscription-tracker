@@ -15,7 +15,6 @@ const userSchema = new mongoose.Schema(
       trim: true,
       unique: true,
       lowercase: true,
-      validate: [validator.isEmail, 'Please provide a valid email'],
       minLength: 5,
       maxLength: 255,
       match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email'],

@@ -1,14 +1,15 @@
 import { Hono } from 'hono';
 
+import { authorize } from '../middlewares/auth.middleware';
+import { createSubscription } from '../controllers/subsciption.controller';
+
 const subscriptionsRoutes = new Hono();
 
 subscriptionsRoutes.get('/', (c) => {
   return c.json({ message: 'GET Subscriptions route' });
 });
 
-subscriptionsRoutes.post('/', (c) => {
-  return c.json({ message: 'POST create new subscription' });
-});
+subscriptionsRoutes.post('/', authorize, createSubscription);
 
 subscriptionsRoutes.get('/:id', (c) => {
   return c.json({ message: `GET Subscription route ${c.req.param('id')}` });
