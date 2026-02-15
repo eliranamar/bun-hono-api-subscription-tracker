@@ -8,6 +8,7 @@ const QSTASH_URL = process.env.QSTASH_URL || '';
 const QSTASH_TOKEN = process.env.QSTASH_TOKEN || '';
 const QSTASH_CURRENT_SIGNING_KEY = process.env.QSTASH_CURRENT_SIGNING_KEY || '';
 const QSTASH_NEXT_SIGNING_KEY = process.env.QSTASH_NEXT_SIGNING_KEY || '';
+const EMAIL_PASSWORD = process.env.EMAIL_PASSWORD || '';
 
 export {
   PORT,
@@ -20,4 +21,5 @@ export {
   QSTASH_TOKEN,
   QSTASH_CURRENT_SIGNING_KEY,
   QSTASH_NEXT_SIGNING_KEY,
+  EMAIL_PASSWORD,
 };

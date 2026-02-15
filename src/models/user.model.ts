@@ -31,7 +31,9 @@ const userSchema = new mongoose.Schema(
   },
 );
 
-const User = mongoose.model('User', userSchema);
+export type UserType = mongoose.InferSchemaType<typeof userSchema>;
+
+const User = mongoose.model<UserType>('User', userSchema);
 
 export default User;
 

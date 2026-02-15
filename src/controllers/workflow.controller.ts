@@ -1,7 +1,9 @@
 import * as dayjs from 'dayjs';
 import { serve } from '@upstash/workflow/hono';
-import Subscription from '../models/subsciption.model';
 import { WorkflowContext } from '@upstash/workflow';
+
+import Subscription, { SubscriptionType } from '../models/subsciption.model';
+import { sendReminderEmail } from '../utils/send-email';
 
 const REMINDERS = [7, 1];
 
@@ -17,19 +19,23 @@ const sleepUntilReminder = async (
   await context.sleep(label, diff);
 };
 
-const triggerReminder = async (context: WorkflowContext, label: string) => {
+const triggerReminder = async (
+  context: WorkflowContext,
+  label: string,
+  subsciption: SubscriptionType,
+) => {
   console.log(`Triggering reminder for ${label} at `);
-  await context.run(label, () => {
+  await context.run(label, async () => {
     console.log(`Reminder for ${label} triggered`);
+    await sendReminderEmail(subsciption.user.email, label, subsciption);
   });
-  // TODO: Send notification to user
 };
 
 export const sendReminders = serve<{ subsciptionId: string }>(
   async (context) => {
     const { subsciptionId } = context.requestPayload;
 
-    const subsciption = await context.run('get-subsciption', () => {
+    const subsciption = await context.run('get-subsciption', async () => {
       return Subscription.findById(subsciptionId).populate(
         'user',
         'name email',
@@ -62,7 +68,11 @@ export const sendReminders = serve<{ subsciptionId: string }>(
         );
       }
 
-      await triggerReminder(context, `reminder-${daysBefore}-days-before`);
+      await triggerReminder(
+        context,
+        `reminder-${daysBefore}-days-before`,
+        subsciption as unknown as SubscriptionType,
+      );
     }
   },
 );

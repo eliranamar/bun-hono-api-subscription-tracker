@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import type { UserType } from './user.model';
 
 const subscriptionSchema = new mongoose.Schema(
   {
@@ -107,6 +108,8 @@ const Subscription = mongoose.model('Subscription', subscriptionSchema);
 
 export type SubscriptionType = mongoose.InferSchemaType<
   typeof subscriptionSchema
->;
+> & {
+  user: UserType;
+};
 
 export default Subscription;
