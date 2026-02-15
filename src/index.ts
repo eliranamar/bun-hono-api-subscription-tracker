@@ -6,6 +6,7 @@ import { PORT } from './config/env';
 import authRoutes from './routes/auth.route';
 import userRoutes from './routes/users.route';
 import subscriptionsRoutes from './routes/subscriptions.route';
+import workflowRoutes from './routes/workflow.route';
 import { errorHandler } from './middlewares/error.handler';
 import { logger } from './middlewares/logger.middleware';
 
@@ -29,6 +30,8 @@ app.route(`${apiV1}/auth`, authRoutes); // /api/v1/auth
 app.route(`${apiV1}/users`, userRoutes); // /api/v1/users
 
 app.route(`${apiV1}/subscriptions`, subscriptionsRoutes); // /api/v1/subscriptions
+
+app.route(`${apiV1}/workflows`, workflowRoutes); // /api/v1/workflow
 
 app.get('/', (c) => {
   return c.json({ message: 'Hello Hono!' });

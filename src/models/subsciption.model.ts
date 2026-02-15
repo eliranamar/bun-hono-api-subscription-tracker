@@ -47,7 +47,7 @@ const subscriptionSchema = new mongoose.Schema(
       type: Date,
       required: [true, 'Subscription start date is required'],
       validate: {
-        validator: function (value) {
+        validator: function (value: Date) {
           return value <= new Date();
         },
         message: 'Subscription start date must be before or equal to today',
@@ -55,9 +55,9 @@ const subscriptionSchema = new mongoose.Schema(
     },
     renewalDate: {
       type: Date,
-      required: [true, 'Subscription renewal date is required'],
+      // required: [true, 'Subscription renewal date is required'],
       validate: {
-        validator: function (value) {
+        validator: function (value: Date) {
           return value > this.startDate;
         },
         message: 'Subscription renewal date must be after the start date',
@@ -69,7 +69,7 @@ const subscriptionSchema = new mongoose.Schema(
       required: [true, 'Subscription user is required'],
       index: true,
       validate: {
-        validator: function (value) {
+        validator: function (value: mongoose.Types.ObjectId) {
           return mongoose.Types.ObjectId.isValid(value);
         },
         message: 'Invalid user ID',
@@ -81,7 +81,7 @@ const subscriptionSchema = new mongoose.Schema(
   },
 );
 
-subscriptionSchema.pre('save', function (next) {
+subscriptionSchema.pre('save', async function () {
   // If the renewal date is not set, set it based on the frequency
   if (!this.renewalDate) {
     const renewalPeriods = {
@@ -101,10 +101,12 @@ subscriptionSchema.pre('save', function (next) {
   if (this.renewalDate < new Date()) {
     this.status = 'expired';
   }
-
-  next();
 });
 
 const Subscription = mongoose.model('Subscription', subscriptionSchema);
+
+export type SubscriptionType = mongoose.InferSchemaType<
+  typeof subscriptionSchema
+>;
 
 export default Subscription;

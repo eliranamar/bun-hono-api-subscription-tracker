@@ -6,6 +6,15 @@ import type { SignOptions } from 'jsonwebtoken';
 import User from '../models/user.model';
 import { JWT_SECRET, JWT_EXPIRES_IN } from '../config/env';
 
+const MESSAGES = {
+  USER_NOT_FOUND: 'User not found',
+  INVALID_CREDENTIALS: 'Invalid credentials',
+  USER_ALREADY_EXISTS: 'User already exists',
+  LOGIN_SUCCESSFUL: 'Login successful',
+  LOGOUT_SUCCESSFUL: 'Logout successful',
+  USER_CREATED_SUCCESSFULLY: 'User created successfully',
+};
+
 export const login = async (c: Context) => {
   try {
     const { email, password } = await c.req.json();
@@ -14,14 +23,17 @@ export const login = async (c: Context) => {
     const user = await User.findOne({ email });
 
     if (!user) {
-      return c.json({ message: 'User not found', success: false }, 404);
+      return c.json({ message: MESSAGES.USER_NOT_FOUND, success: false }, 404);
     }
 
     // Check if password is correct
     const isPasswordCorrect = await bcrypt.compare(password, user.password);
 
     if (!isPasswordCorrect) {
-      return c.json({ message: 'Invalid credentials', success: false }, 401);
+      return c.json(
+        { message: MESSAGES.INVALID_CREDENTIALS, success: false },
+        401,
+      );
     }
 
     const token = jwt.sign({ userId: user._id }, JWT_SECRET, {
@@ -30,7 +42,7 @@ export const login = async (c: Context) => {
 
     return c.json(
       {
-        message: 'Login successful',
+        message: MESSAGES.LOGIN_SUCCESSFUL,
         success: true,
         status: 200,
         data: { user, token },
@@ -38,12 +50,15 @@ export const login = async (c: Context) => {
       200,
     );
   } catch (error) {
-    return c.json({ message: 'Invalid credentials', success: false }, 401);
+    return c.json(
+      { message: MESSAGES.INVALID_CREDENTIALS, success: false },
+      401,
+    );
   }
 };
 
 export const logout = async (c: Context) => {
-  return c.json({ message: 'Logout' });
+  return c.json({ message: MESSAGES.LOGOUT_SUCCESSFUL, success: true }, 200);
 };
 
 export const signup = async (c: Context) => {
@@ -57,7 +72,10 @@ export const signup = async (c: Context) => {
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {
-      return c.json({ message: 'User already exists', success: false }, 409);
+      return c.json(
+        { message: MESSAGES.USER_ALREADY_EXISTS, success: false },
+        409,
+      );
     }
 
     // Hash password
@@ -79,7 +97,7 @@ export const signup = async (c: Context) => {
 
     return c.json(
       {
-        message: 'User created successfully',
+        message: MESSAGES.USER_CREATED_SUCCESSFULLY,
         success: true,
         status: 201,
         data: {

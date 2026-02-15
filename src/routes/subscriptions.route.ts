@@ -1,7 +1,10 @@
 import { Hono } from 'hono';
 
 import { authorize } from '../middlewares/auth.middleware';
-import { createSubscription } from '../controllers/subsciption.controller';
+import {
+  createSubscription,
+  getUserSubscriptions,
+} from '../controllers/subsciption.controller';
 
 const subscriptionsRoutes = new Hono();
 
@@ -23,11 +26,7 @@ subscriptionsRoutes.delete('/:id', (c) => {
   return c.json({ message: `DELETE delete subscription ${c.req.param('id')}` });
 });
 
-subscriptionsRoutes.get('/user/:userId', (c) => {
-  return c.json({
-    message: `GET Subscriptions for user ${c.req.param('userId')}`,
-  });
-});
+subscriptionsRoutes.get('/user/:id', authorize, getUserSubscriptions);
 
 subscriptionsRoutes.get('/upcoming-renewals', (c) => {
   return c.json({ message: 'GET Upcoming renewals' });
